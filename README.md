@@ -1,16 +1,87 @@
-# React + Vite
+# 📝 React Todo List
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Застосунок для керування списком справ: додавання, відмітка виконання, видалення, фільтрація та статистика.
+Домашнє завдання з тем **«Основи React»** і **«React Hooks»** (`useState`).
 
-Currently, two official plugins are available:
+## Стек
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19**: функціональні компоненти, `useState`
+- **Vite 8**: збірка та dev-сервер
+- **Oxlint**: лінтер
+- Чистий CSS із CSS-змінними, без UI-бібліотек
 
-## React Compiler
+## Запуск
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Потрібен **Node.js 20.19+ або 22.12+** (вимога Vite 8).
 
-## Expanding the Oxlint configuration
+```bash
+npm install      # встановити залежності
+npm run dev      # dev-сервер → http://localhost:5173
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Інші команди:
+
+```bash
+npm run build    # production-збірка в dist/
+npm run preview  # переглянути production-збірку
+npm run lint     # перевірка коду лінтером
+```
+
+## Реалізовані функції
+
+- ✅ **Додавання завдань** через кнопку «Додати» або Enter, поле очищується після додавання
+- ✅ **Валідація**: порожнє завдання або лише пробіли не додаються, показується повідомлення; воно зникає, щойно користувач почне вводити текст
+- ✅ **Відмітка виконання** checkbox'ом або кліком по тексту; виконані завдання закреслені й приглушені
+- ✅ **Видалення** окремого завдання
+- ✅ **Фільтри** «Всі / Активні / Виконані», активний фільтр виділено
+- ✅ **Статистика**: активні із загальної кількості, відсоток виконання та прогрес-бар
+- ✅ **«Очистити виконані»**: кнопка показується, лише коли є виконані завдання
+- ✅ **Порожні стани** з окремим повідомленням для кожного випадку (немає завдань / немає активних / немає виконаних)
+- ✅ **Дата створення** кожного завдання
+- ✅ **Адаптивність** від 320px
+- ✅ **Доступність**: семантичні `<ul>`/`<li>`, `<label>`, `<time>`; `aria-pressed` на фільтрах, `role="alert"` для помилки, `aria-label` для кнопок-іконок; контраст кольорів за WCAG AA; видимий фокус для клавіатури
+
+## Структура
+
+```
+src/
+├── App.jsx                  # стан (todos, filter) і вся логіка змін
+├── main.jsx                 # точка входу
+├── components/
+│   ├── TodoForm.jsx         # форма додавання + валідація
+│   ├── TodoList.jsx         # список (map → TodoItem)
+│   ├── TodoItem.jsx         # одне завдання: checkbox, текст, дата, видалення
+│   ├── TodoFilters.jsx      # кнопки фільтрів
+│   ├── TodoStats.jsx        # статистика
+│   └── EmptyState.jsx       # повідомлення про порожній список (children)
+├── constants/
+│   └── filters.js           # значення фільтрів
+└── styles/
+    └── App.css              # стилі
+```
+
+## Технічні рішення
+
+| Рішення | Чому |
+|---|---|
+| Увесь стан у `App`, діти отримують дані й колбеки через props | Єдине джерело правди; компоненти списку, фільтрів і статистики працюють з тими самими даними |
+| Відфільтрований список і статистика обчислюються під час рендеру, а не зберігаються в `useState` | Це похідні дані: окремий стан довелося б синхронізувати вручну, і він міг би розійтися з `todos` |
+| Оновлення стану тільки через нові масиви/об'єкти (`map`, `filter`, spread) і функціональну форму `setTodos(prev => ...)` | React помічає зміни за посиланням; функціональна форма завжди працює з актуальним станом |
+| `key={todo.id}`, а не індекс масиву | Індекс змінюється після видалення чи фільтрації, і React плутав би елементи |
+| `crypto.randomUUID()` для `id` | Вбудований у браузер генератор унікальних ідентифікаторів |
+| Стан поля вводу та помилки живе в `TodoForm` | Цей стан потрібен лише формі; решта застосунку не перемальовується на кожен символ |
+| Палітра з завдання затемнена (`#4CAF50` → `#2e7d32` тощо) | Початкові кольори не проходили мінімальний контраст 4.5:1 для тексту |
+
+## Скріншоти
+
+| Головний екран | Валідація |
+|---|---|
+| ![Список завдань](docs/screenshots/01-main.png) | ![Помилка порожнього завдання](docs/screenshots/02-validation.png) |
+
+| Фільтр «Активні» | Порожній стан |
+|---|---|
+| ![Фільтр активних завдань](docs/screenshots/03-filter-active.png) | ![Порожній список](docs/screenshots/04-empty.png) |
+
+**Мобільна версія (320px)**
+
+<img src="docs/screenshots/05-mobile-320.png" alt="Мобільна версія" width="320">
