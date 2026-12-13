@@ -570,8 +570,20 @@ button {
   color: var(--danger-color);
 }
 
+/* Native HTML5 drag & drop doesn't work with touch, so don't promise it */
+@media (pointer: coarse) {
+  .drag-handle {
+    display: none;
+  }
+}
+
 /* ===== Mobile ===== */
 @media (max-width: 480px) {
+  .todo-item {
+    gap: 0.5rem;
+    padding-inline: 0.25rem;
+  }
+
   .page {
     padding: 0;
   }
