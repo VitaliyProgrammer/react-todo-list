@@ -66,13 +66,14 @@ function App() {
   const [todos, setTodos] = useState(INITIAL_TODOS)
   const [filter, setFilter] = useState(FILTERS.ALL)
   const [category, setCategory] = useState(ALL_CATEGORIES)
+  const [query, setQuery] = useState('')
 
   // Derived data: calculated on every render, never stored in state.
-  const visibleTodos = getVisibleTodos(todos, { filter, category })
+  const visibleTodos = getVisibleTodos(todos, { filter, category, query })
   const emptyMessage = getEmptyMessage({
     todos,
     filter,
-    isNarrowed: category !== ALL_CATEGORIES,
+    isNarrowed: category !== ALL_CATEGORIES || query.trim() !== '',
   })
   const hasCompleted = todos.some((todo) => todo.completed)
 
@@ -112,7 +113,12 @@ function App() {
 
       <TodoFilters activeFilter={filter} onFilterChange={setFilter} />
 
-      <TodoToolbar category={category} onCategoryChange={setCategory} />
+      <TodoToolbar
+        query={query}
+        onQueryChange={setQuery}
+        category={category}
+        onCategoryChange={setCategory}
+      />
 
       {visibleTodos.length === 0 ? (
         <EmptyState>{emptyMessage}</EmptyState>

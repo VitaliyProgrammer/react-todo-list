@@ -1,8 +1,17 @@
 import { ALL_CATEGORIES, CATEGORY_OPTIONS } from '../constants/todo'
 
-function TodoToolbar({ category, onCategoryChange }) {
+function TodoToolbar({ query, onQueryChange, category, onCategoryChange }) {
   return (
     <div className="todo-toolbar">
+      <input
+        type="search"
+        className="search-input"
+        placeholder="🔍 Пошук завдань…"
+        aria-label="Пошук завдань"
+        value={query}
+        onChange={(e) => onQueryChange(e.target.value)}
+      />
+
       <label className="form-field">
         <span className="form-field-label">Категорія</span>
         <select

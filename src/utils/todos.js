@@ -18,6 +18,15 @@ export const filterByCategory = (todos, category) =>
     ? todos
     : todos.filter((todo) => todo.category === category)
 
+// Case-insensitive substring search; an empty query means "no search".
+export const searchTodos = (todos, query) => {
+  const normalized = query.trim().toLocaleLowerCase('uk')
+  if (!normalized) return todos
+  return todos.filter((todo) =>
+    todo.text.toLocaleLowerCase('uk').includes(normalized),
+  )
+}
+
 // The whole "what does the user see" pipeline in one place.
-export const getVisibleTodos = (todos, { filter, category }) =>
-  filterByCategory(filterByStatus(todos, filter), category)
+export const getVisibleTodos = (todos, { filter, category, query }) =>
+  searchTodos(filterByCategory(filterByStatus(todos, filter), category), query)
