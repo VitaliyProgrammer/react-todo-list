@@ -7,11 +7,13 @@ import TodoList from './components/TodoList'
 import EmptyState from './components/EmptyState'
 import TodoDataActions from './components/TodoDataActions'
 import ThemeToggle from './components/ThemeToggle'
+import SoundToggle from './components/SoundToggle'
 import { FILTERS } from './constants/filters'
 import { SORTS } from './constants/sort'
 import { ALL_CATEGORIES, CATEGORIES, PRIORITIES } from './constants/todo'
 import { createTodo, getVisibleTodos } from './utils/todos'
 import { getLocalISODate } from './utils/date'
+import { playCompleteSound } from './utils/sound'
 import './styles/App.css'
 
 // Created once when the module loads, not on every render.
@@ -62,6 +64,7 @@ function App() {
   // Lazy initializer: React calls getInitialTheme only on the first render.
   // useState(getInitialTheme()) would call it on EVERY render and ignore the result.
   const [theme, setTheme] = useState(getInitialTheme)
+  const [isSoundOn, setIsSoundOn] = useState(true)
 
   // Derived data: calculated on every render, never stored in state.
   const visibleTodos = getVisibleTodos(todos, {
@@ -83,6 +86,13 @@ function App() {
 
   // New object only for the changed todo; the rest keep their references.
   const toggleTodo = (id) => {
+    // Side effects (sound) belong in the event handler, NOT inside the
+    // setTodos updater: updaters must be pure, and StrictMode runs them twice.
+    const todo = todos.find((item) => item.id === id)
+    if (isSoundOn && todo && !todo.completed) {
+      playCompleteSound()
+    }
+
     setTodos((prev) =>
       prev.map((todo) =>
         todo.id === id ? { ...todo, completed: !todo.completed } : todo,
@@ -135,6 +145,10 @@ function App() {
         <header className="app-header">
           <h1>📝 My Todo List</h1>
           <div className="header-actions">
+            <SoundToggle
+              enabled={isSoundOn}
+              onToggle={() => setIsSoundOn((prev) => !prev)}
+            />
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
           </div>
         </header>
