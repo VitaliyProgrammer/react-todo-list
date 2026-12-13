@@ -6,6 +6,7 @@ import TodoStats from './components/TodoStats'
 import TodoList from './components/TodoList'
 import EmptyState from './components/EmptyState'
 import TodoDataActions from './components/TodoDataActions'
+import ThemeToggle from './components/ThemeToggle'
 import { FILTERS } from './constants/filters'
 import { SORTS } from './constants/sort'
 import { ALL_CATEGORIES, CATEGORIES, PRIORITIES } from './constants/todo'
@@ -28,6 +29,11 @@ const INITIAL_TODOS = [
     category: CATEGORIES.HOME,
   }),
 ]
+
+// Start with the theme the user chose in the OS. matchMedia may be missing
+// in old browsers or tests, hence the optional call.
+const getInitialTheme = () =>
+  window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 
 const NO_TODOS_MESSAGE = 'Завдань поки немає. Додайте перше!'
 
@@ -53,6 +59,9 @@ function App() {
   const [category, setCategory] = useState(ALL_CATEGORIES)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState(SORTS.MANUAL)
+  // Lazy initializer: React calls getInitialTheme only on the first render.
+  // useState(getInitialTheme()) would call it on EVERY render and ignore the result.
+  const [theme, setTheme] = useState(getInitialTheme)
 
   // Derived data: calculated on every render, never stored in state.
   const visibleTodos = getVisibleTodos(todos, {
@@ -110,59 +119,72 @@ function App() {
     setTodos(imported)
   }
 
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  }
+
   const clearCompleted = () => {
     setTodos((prev) => prev.filter((todo) => !todo.completed))
   }
 
   return (
-    <main className="app">
-      <h1>📝 My Todo List</h1>
+    // The theme class sits on a wrapper we render ourselves.
+    // Putting it on <body> would need useEffect, which this task doesn't allow.
+    <div className={`page theme-${theme}`}>
+      <main className="app">
+        <header className="app-header">
+          <h1>📝 My Todo List</h1>
+          <div className="header-actions">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </div>
+        </header>
 
-      <TodoForm onAddTodo={addTodo} />
+        <TodoForm onAddTodo={addTodo} />
 
-      <TodoFilters activeFilter={filter} onFilterChange={setFilter} />
+        <TodoFilters activeFilter={filter} onFilterChange={setFilter} />
 
-      <TodoToolbar
-        query={query}
-        onQueryChange={setQuery}
-        category={category}
-        onCategoryChange={setCategory}
-        sort={sort}
-        onSortChange={setSort}
-      />
-
-      {visibleTodos.length === 0 ? (
-        <EmptyState>{emptyMessage}</EmptyState>
-      ) : (
-        <TodoList
-          todos={visibleTodos}
-          // Manual order only: in a sorted view the order is computed
-          canReorder={sort === SORTS.MANUAL}
-          onReorder={reorderTodo}
-          onToggle={toggleTodo}
-          onUpdate={updateTodo}
-          onDelete={deleteTodo}
+        <TodoToolbar
+          query={query}
+          onQueryChange={setQuery}
+          category={category}
+          onCategoryChange={setCategory}
+          sort={sort}
+          onSortChange={setSort}
         />
-      )}
 
-      {/* Fragment groups siblings under one condition without an extra <div> */}
-      {todos.length > 0 && (
-        <>
-          <TodoStats todos={todos} />
-          {hasCompleted && (
-            <button
-              type="button"
-              className="clear-button"
-              onClick={clearCompleted}
-            >
-              Очистити виконані
-            </button>
-          )}
-        </>
-      )}
+        {visibleTodos.length === 0 ? (
+          <EmptyState>{emptyMessage}</EmptyState>
+        ) : (
+          <TodoList
+            todos={visibleTodos}
+            // Manual order only: in a sorted view the order is computed
+            canReorder={sort === SORTS.MANUAL}
+            onReorder={reorderTodo}
+            onToggle={toggleTodo}
+            onUpdate={updateTodo}
+            onDelete={deleteTodo}
+          />
+        )}
 
-      <TodoDataActions todos={todos} onImport={importTodos} />
-    </main>
+        {/* Fragment groups siblings under one condition without an extra <div> */}
+        {todos.length > 0 && (
+          <>
+            <TodoStats todos={todos} />
+            {hasCompleted && (
+              <button
+                type="button"
+                className="clear-button"
+                onClick={clearCompleted}
+              >
+                Очистити виконані
+              </button>
+            )}
+          </>
+        )}
+
+        <TodoDataActions todos={todos} onImport={importTodos} />
+      </main>
+    </div>
   )
 }
 

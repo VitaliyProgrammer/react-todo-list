@@ -1,19 +1,59 @@
 /* ===== Design tokens =====
-   Palette from the task, darkened where needed to reach WCAG AA contrast (4.5:1). */
-:root {
+   Named by ROLE (surface, on-primary), not by colour (white), so a theme
+   can change the values without the names starting to lie.
+   Every text/background pair is checked for WCAG AA contrast (4.5:1). */
+:root,
+.theme-light {
+  color-scheme: light; /* native controls (date picker, select) follow the theme */
+
   --primary-color: #2e7d32;
   --primary-hover: #1b5e20;
+  --on-primary: #fff;
   --danger-color: #c62828;
   --danger-bg: #fdecea;
+  --warning-text: #7a4f00;
   --text-color: #333;
   --text-muted: #666;
   --completed-color: #6e6e6e;
+  --page-bg: #f5f5f5;
+  --surface: #fff;
   --gray-light: #f5f5f5;
   --gray-medium: #ddd;
-  --white: #fff;
+
+  --badge-high-fg: #b71c1c;
+  --badge-high-bg: #ffebee;
+  --badge-medium-fg: #7a4f00;
+  --badge-medium-bg: #fff3dc;
+  --badge-low-fg: #1f5f8b;
+  --badge-low-bg: #e6f0f8;
 
   --radius: 8px;
   --transition: 0.15s ease;
+}
+
+.theme-dark {
+  color-scheme: dark;
+
+  --primary-color: #66bb6a;
+  --primary-hover: #81c784;
+  --on-primary: #10240f;
+  --danger-color: #ef9a9a;
+  --danger-bg: #3d1f1f;
+  --warning-text: #ffd08a;
+  --text-color: #e6e6e6;
+  --text-muted: #a3a3a3;
+  --completed-color: #949494;
+  --page-bg: #121212;
+  --surface: #1e1e1e;
+  --gray-light: #2a2a2a;
+  --gray-medium: #3d3d3d;
+
+  --badge-high-fg: #ffb4ab;
+  --badge-high-bg: #4a1c1c;
+  --badge-medium-fg: #ffd08a;
+  --badge-medium-bg: #3d2e10;
+  --badge-low-fg: #9ccbf0;
+  --badge-low-bg: #15324a;
 }
 
 /* ===== Base ===== */
@@ -30,7 +70,15 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   color: var(--text-color);
-  background: var(--gray-light);
+}
+
+/* Theme wrapper: covers the viewport, so <body> needs no theme class (no useEffect) */
+.page {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  color: var(--text-color);
+  background: var(--page-bg);
+  transition: background-color var(--transition);
 }
 
 button,
@@ -56,11 +104,23 @@ button {
   flex-direction: column;
   gap: 1rem;
   max-width: 600px;
-  margin: 2rem auto;
+  margin: 0 auto;
   padding: 1.5rem;
-  background: var(--white);
+  background: var(--surface);
   border-radius: 12px;
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.25rem;
 }
 
 .app h1 {
@@ -82,6 +142,7 @@ button {
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--gray-medium);
   border-radius: var(--radius);
+  background: var(--surface);
   transition: border-color var(--transition);
 }
 
@@ -98,7 +159,7 @@ button {
   border: none;
   border-radius: var(--radius);
   background: var(--primary-color);
-  color: var(--white);
+  color: var(--on-primary);
   font-weight: 600;
   transition: background-color var(--transition);
 }
@@ -126,7 +187,7 @@ button {
   padding: 0.375rem 0.5rem;
   border: 1px solid var(--gray-medium);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -148,7 +209,7 @@ button {
   padding: 0.5rem;
   border: 1px solid var(--gray-medium);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--surface);
   transition:
     background-color var(--transition),
     border-color var(--transition);
@@ -161,7 +222,7 @@ button {
 .filter-button.active {
   border-color: var(--primary-color);
   background: var(--primary-color);
-  color: var(--white);
+  color: var(--on-primary);
   font-weight: 600;
 }
 
@@ -179,7 +240,7 @@ button {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--gray-medium);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--surface);
 }
 
 /* ===== List ===== */
@@ -290,7 +351,7 @@ button {
   padding: 0.25rem 0.5rem;
   border: 1px solid var(--primary-color);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--surface);
 }
 
 /* Second line under the text: badges + dates */
@@ -315,7 +376,7 @@ button {
 }
 
 .deadline-today {
-  color: #7a4f00;
+  color: var(--warning-text);
   font-weight: 600;
 }
 
@@ -339,13 +400,13 @@ button {
 
 /* Text/background pairs checked for 4.5:1 contrast */
 .priority-high {
-  color: #b71c1c;
-  background: #ffebee;
+  color: var(--badge-high-fg);
+  background: var(--badge-high-bg);
 }
 
 .priority-medium {
-  color: #7a4f00;
-  background: #fff3dc;
+  color: var(--badge-medium-fg);
+  background: var(--badge-medium-bg);
 }
 
 .category-badge {
@@ -355,12 +416,22 @@ button {
 }
 
 .priority-low {
-  color: #1f5f8b;
-  background: #e6f0f8;
+  color: var(--badge-low-fg);
+  background: var(--badge-low-bg);
+}
+
+.header-button {
+  font-size: 1.25rem;
+}
+
+.header-button:hover {
+  background: var(--gray-light);
 }
 
 /* Shared look for the small round ✎ / ✕ buttons */
 .icon-button {
+  display: inline-grid;
+  place-items: center;
   flex-shrink: 0;
   width: 2rem;
   height: 2rem;
@@ -432,7 +503,7 @@ button {
   padding: 0.5rem 1rem;
   border: 1px solid var(--danger-color);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--surface);
   color: var(--danger-color);
   transition: background-color var(--transition);
 }
@@ -454,7 +525,7 @@ button {
   padding: 0.5rem 1rem;
   border: 1px solid var(--gray-medium);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--surface);
   font-size: 0.875rem;
   cursor: pointer;
   transition: background-color var(--transition);
@@ -501,6 +572,10 @@ button {
 
 /* ===== Mobile ===== */
 @media (max-width: 480px) {
+  .page {
+    padding: 0;
+  }
+
   .app {
     margin: 0;
     min-height: 100vh;
