@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import TodoForm from './components/TodoForm'
 import TodoFilters from './components/TodoFilters'
+import TodoStats from './components/TodoStats'
 import TodoList from './components/TodoList'
 import EmptyState from './components/EmptyState'
 import { FILTERS } from './constants/filters'
@@ -48,6 +49,7 @@ function App() {
   const filteredTodos = filterTodos(todos, filter)
   const emptyMessage =
     todos.length === 0 ? NO_TODOS_MESSAGE : EMPTY_FILTER_MESSAGES[filter]
+  const hasCompleted = todos.some((todo) => todo.completed)
 
   const addTodo = (text) => {
     setTodos((prev) => [...prev, createTodo(text)])
@@ -66,6 +68,10 @@ function App() {
     setTodos((prev) => prev.filter((todo) => todo.id !== id))
   }
 
+  const clearCompleted = () => {
+    setTodos((prev) => prev.filter((todo) => !todo.completed))
+  }
+
   return (
     <div className="app">
       <h1>📝 My Todo List</h1>
@@ -82,6 +88,22 @@ function App() {
           onToggle={toggleTodo}
           onDelete={deleteTodo}
         />
+      )}
+
+      {/* Fragment groups siblings under one condition without an extra <div> */}
+      {todos.length > 0 && (
+        <>
+          <TodoStats todos={todos} />
+          {hasCompleted && (
+            <button
+              type="button"
+              className="clear-button"
+              onClick={clearCompleted}
+            >
+              Очистити виконані
+            </button>
+          )}
+        </>
       )}
     </div>
   )
