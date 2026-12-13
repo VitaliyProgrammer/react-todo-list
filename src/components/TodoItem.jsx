@@ -8,15 +8,32 @@ const formatDate = (isoString) =>
     minute: '2-digit',
   })
 
-function TodoItem({ todo }) {
-  const { text, createdAt } = todo
+function TodoItem({ todo, onToggle, onDelete }) {
+  const { id, text, completed, createdAt } = todo
 
   return (
-    <li className="todo-item">
-      <span className="todo-text">{text}</span>
+    <li className={`todo-item ${completed ? 'completed' : ''}`}>
+      {/* Label wraps both, so clicking the text toggles the checkbox too */}
+      <label className="todo-label">
+        <input
+          type="checkbox"
+          className="todo-checkbox"
+          checked={completed}
+          onChange={() => onToggle(id)}
+        />
+        <span className="todo-text">{text}</span>
+      </label>
       <time className="todo-date" dateTime={createdAt}>
         {formatDate(createdAt)}
       </time>
+      <button
+        type="button"
+        className="delete-button"
+        aria-label={`Видалити: ${text}`}
+        onClick={() => onDelete(id)}
+      >
+        ✕
+      </button>
     </li>
   )
 }

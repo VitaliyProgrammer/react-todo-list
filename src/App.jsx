@@ -25,6 +25,19 @@ function App() {
     setTodos((prev) => [...prev, createTodo(text)])
   }
 
+  // New object only for the changed todo; the rest keep their references.
+  const toggleTodo = (id) => {
+    setTodos((prev) =>
+      prev.map((todo) =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo,
+      ),
+    )
+  }
+
+  const deleteTodo = (id) => {
+    setTodos((prev) => prev.filter((todo) => todo.id !== id))
+  }
+
   return (
     <div className="app">
       <h1>📝 My Todo List</h1>
@@ -34,7 +47,7 @@ function App() {
       {todos.length === 0 ? (
         <EmptyState>Завдань поки немає. Додайте перше!</EmptyState>
       ) : (
-        <TodoList todos={todos} />
+        <TodoList todos={todos} onToggle={toggleTodo} onDelete={deleteTodo} />
       )}
     </div>
   )
