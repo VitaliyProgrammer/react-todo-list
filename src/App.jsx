@@ -5,29 +5,13 @@ import TodoToolbar from './components/TodoToolbar'
 import TodoStats from './components/TodoStats'
 import TodoList from './components/TodoList'
 import EmptyState from './components/EmptyState'
+import TodoDataActions from './components/TodoDataActions'
 import { FILTERS } from './constants/filters'
 import { SORTS } from './constants/sort'
 import { ALL_CATEGORIES, CATEGORIES, PRIORITIES } from './constants/todo'
-import { getVisibleTodos } from './utils/todos'
+import { createTodo, getVisibleTodos } from './utils/todos'
 import { getLocalISODate } from './utils/date'
 import './styles/App.css'
-
-// The only place that knows the shape of a todo object.
-// Takes an object: easier to read and to extend than positional arguments.
-const createTodo = ({
-  text,
-  priority = PRIORITIES.MEDIUM,
-  category = null,
-  deadline = null,
-}) => ({
-  id: crypto.randomUUID(),
-  text,
-  completed: false,
-  priority,
-  category,
-  deadline, // 'YYYY-MM-DD' or null
-  createdAt: new Date().toISOString(),
-})
 
 // Created once when the module loads, not on every render.
 const INITIAL_TODOS = [
@@ -122,6 +106,10 @@ function App() {
     setTodos((prev) => prev.filter((todo) => todo.id !== id))
   }
 
+  const importTodos = (imported) => {
+    setTodos(imported)
+  }
+
   const clearCompleted = () => {
     setTodos((prev) => prev.filter((todo) => !todo.completed))
   }
@@ -172,6 +160,8 @@ function App() {
           )}
         </>
       )}
+
+      <TodoDataActions todos={todos} onImport={importTodos} />
     </main>
   )
 }

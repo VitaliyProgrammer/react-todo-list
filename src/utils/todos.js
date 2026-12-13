@@ -1,5 +1,9 @@
 import { FILTERS } from '../constants/filters'
-import { ALL_CATEGORIES, PRIORITY_OPTIONS } from '../constants/todo'
+import {
+  ALL_CATEGORIES,
+  PRIORITIES,
+  PRIORITY_OPTIONS,
+} from '../constants/todo'
 import { SORTS } from '../constants/sort'
 
 // 'high' → 0, 'medium' → 1, 'low' → 2 (taken from the options order)
@@ -14,6 +18,25 @@ const COMPARATORS = {
   [SORTS.PRIORITY]: (a, b) =>
     PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority],
 }
+
+// The only place that knows the shape of a todo object.
+// Takes an object: easier to read and to extend than positional arguments.
+export const createTodo = ({
+  text,
+  completed = false,
+  priority = PRIORITIES.MEDIUM,
+  category = null,
+  deadline = null, // 'YYYY-MM-DD' or null
+  createdAt = new Date().toISOString(),
+}) => ({
+  id: crypto.randomUUID(),
+  text,
+  completed,
+  priority,
+  category,
+  deadline,
+  createdAt,
+})
 
 // Pure functions: same input → same output, no state, easy to test.
 

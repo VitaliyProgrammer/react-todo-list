@@ -441,6 +441,64 @@ button {
   background: var(--danger-bg);
 }
 
+/* ===== Export / import ===== */
+.data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--gray-medium);
+}
+
+.secondary-button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--gray-medium);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: var(--gray-light);
+}
+
+.secondary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The real file input is hidden, so the label shows the keyboard focus */
+.secondary-button:focus-within {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Hidden visually, but still reachable by keyboard and screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.data-status {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.data-status.success {
+  color: var(--primary-color);
+}
+
+.data-status.error {
+  color: var(--danger-color);
+}
+
 /* ===== Mobile ===== */
 @media (max-width: 480px) {
   .app {
