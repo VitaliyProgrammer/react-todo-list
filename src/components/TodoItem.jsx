@@ -1,18 +1,24 @@
 import { useState } from 'react'
 import { CATEGORY_LABELS, PRIORITY_LABELS } from '../constants/todo'
+import {
+  formatDateOnly,
+  formatDateTime,
+  getDeadlineStatus,
+  getLocalISODate,
+} from '../utils/date'
 
-// Human-readable date for the user; the ISO string stays in <time dateTime>.
-const formatDate = (isoString) =>
-  new Date(isoString).toLocaleString('uk-UA', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+const DEADLINE_HINTS = {
+  overdue: 'прострочено',
+  today: 'сьогодні',
+}
 
 function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
-  const { id, text, completed, priority, category, createdAt } = todo
+  const { id, text, completed, priority, category, deadline, createdAt } = todo
+  const deadlineStatus = getDeadlineStatus(
+    deadline,
+    completed,
+    getLocalISODate(),
+  )
 
   // Editing is local UI state: no other component needs to know about it.
   const [isEditing, setIsEditing] = useState(false)
@@ -42,7 +48,11 @@ function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
   }
 
   return (
-    <li className={`todo-item ${completed ? 'completed' : ''}`}>
+    <li
+      className={`todo-item ${completed ? 'completed' : ''} ${
+        deadlineStatus === 'overdue' ? 'overdue' : ''
+      }`}
+    >
       {/* Text is NOT inside a <label>: a double click on it would toggle the checkbox twice */}
       <input
         type="checkbox"
@@ -83,8 +93,19 @@ function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
               {CATEGORY_LABELS[category]}
             </span>
           )}
-          <time className="todo-date" dateTime={createdAt}>
-            {formatDate(createdAt)}
+          {deadline && (
+            <span className={`todo-deadline deadline-${deadlineStatus}`}>
+              📅 до <time dateTime={deadline}>{formatDateOnly(deadline)}</time>
+              {DEADLINE_HINTS[deadlineStatus] &&
+                ` · ${DEADLINE_HINTS[deadlineStatus]}`}
+            </span>
+          )}
+          <time
+            className="todo-date"
+            dateTime={createdAt}
+            title="Дата створення"
+          >
+            {formatDateTime(createdAt)}
           </time>
         </div>
       </div>

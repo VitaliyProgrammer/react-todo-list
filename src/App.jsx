@@ -8,6 +8,7 @@ import EmptyState from './components/EmptyState'
 import { FILTERS } from './constants/filters'
 import { ALL_CATEGORIES, CATEGORIES, PRIORITIES } from './constants/todo'
 import { getVisibleTodos } from './utils/todos'
+import { getLocalISODate } from './utils/date'
 import './styles/App.css'
 
 // The only place that knows the shape of a todo object.
@@ -16,12 +17,14 @@ const createTodo = ({
   text,
   priority = PRIORITIES.MEDIUM,
   category = null,
+  deadline = null,
 }) => ({
   id: crypto.randomUUID(),
   text,
   completed: false,
   priority,
   category,
+  deadline, // 'YYYY-MM-DD' or null
   createdAt: new Date().toISOString(),
 })
 
@@ -31,6 +34,7 @@ const INITIAL_TODOS = [
     text: 'Пройти курс React',
     priority: PRIORITIES.HIGH,
     category: CATEGORIES.STUDY,
+    deadline: getLocalISODate(),
   }),
   createTodo({ text: 'Зробити домашнє завдання', category: CATEGORIES.STUDY }),
   createTodo({

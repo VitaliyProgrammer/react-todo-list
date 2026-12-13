@@ -4,6 +4,7 @@ import {
   PRIORITIES,
   PRIORITY_OPTIONS,
 } from '../constants/todo'
+import { getLocalISODate } from '../utils/date'
 
 // <select> works with strings, so "no category" is '' in the form and null in data
 const NO_CATEGORY = ''
@@ -15,6 +16,7 @@ function TodoForm({ onAddTodo }) {
   const [inputValue, setInputValue] = useState('')
   const [priority, setPriority] = useState(PRIORITIES.MEDIUM)
   const [category, setCategory] = useState(NO_CATEGORY)
+  const [deadline, setDeadline] = useState('')
   const [error, setError] = useState('')
 
   const handleChange = (e) => {
@@ -34,9 +36,16 @@ function TodoForm({ onAddTodo }) {
       return
     }
 
-    onAddTodo({ text, priority, category: category || null })
-    // Only the text is reset: priority/category are kept for the next todo.
+    onAddTodo({
+      text,
+      priority,
+      category: category || null,
+      deadline: deadline || null,
+    })
+    // Text and deadline are unique per todo, so they are reset;
+    // priority and category are kept for the next todo.
     setInputValue('')
+    setDeadline('')
   }
 
   return (
@@ -89,6 +98,17 @@ function TodoForm({ onAddTodo }) {
               </option>
             ))}
           </select>
+        </label>
+
+        <label className="form-field">
+          <span className="form-field-label">Дедлайн</span>
+          <input
+            type="date"
+            className="form-select"
+            min={getLocalISODate()}
+            value={deadline}
+            onChange={(e) => setDeadline(e.target.value)}
+          />
         </label>
       </div>
     </form>

@@ -240,6 +240,27 @@ button {
   white-space: nowrap;
 }
 
+.todo-deadline {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.deadline-today {
+  color: #7a4f00;
+  font-weight: 600;
+}
+
+.deadline-overdue {
+  color: var(--danger-color);
+  font-weight: 600;
+}
+
+/* Overdue todo: red stripe on the left */
+.todo-item.overdue {
+  box-shadow: inset 3px 0 0 var(--danger-color);
+}
+
 .badge {
   padding: 0.0625rem 0.5rem;
   border-radius: 999px;
