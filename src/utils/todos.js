@@ -1,5 +1,19 @@
 import { FILTERS } from '../constants/filters'
-import { ALL_CATEGORIES } from '../constants/todo'
+import { ALL_CATEGORIES, PRIORITY_OPTIONS } from '../constants/todo'
+import { SORTS } from '../constants/sort'
+
+// 'high' → 0, 'medium' → 1, 'low' → 2 (taken from the options order)
+const PRIORITY_RANK = Object.fromEntries(
+  PRIORITY_OPTIONS.map(({ value }, index) => [value, index]),
+)
+
+const COMPARATORS = {
+  // ISO timestamps compare correctly as strings
+  [SORTS.NEWEST]: (a, b) => b.createdAt.localeCompare(a.createdAt),
+  [SORTS.ALPHABET]: (a, b) => a.text.localeCompare(b.text, 'uk'),
+  [SORTS.PRIORITY]: (a, b) =>
+    PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority],
+}
 
 // Pure functions: same input → same output, no state, easy to test.
 
@@ -27,6 +41,17 @@ export const searchTodos = (todos, query) => {
   )
 }
 
+// toSorted() returns a NEW array. sort() would mutate the array in state!
+// Both are stable: equal items keep their manual order.
+export const sortTodos = (todos, sort) => {
+  const compare = COMPARATORS[sort]
+  return compare ? todos.toSorted(compare) : todos // MANUAL: as stored
+}
+
 // The whole "what does the user see" pipeline in one place.
-export const getVisibleTodos = (todos, { filter, category, query }) =>
-  searchTodos(filterByCategory(filterByStatus(todos, filter), category), query)
+export const getVisibleTodos = (todos, { filter, category, query, sort }) => {
+  const byStatus = filterByStatus(todos, filter)
+  const byCategory = filterByCategory(byStatus, category)
+  const found = searchTodos(byCategory, query)
+  return sortTodos(found, sort)
+}

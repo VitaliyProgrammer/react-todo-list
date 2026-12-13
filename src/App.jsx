@@ -6,6 +6,7 @@ import TodoStats from './components/TodoStats'
 import TodoList from './components/TodoList'
 import EmptyState from './components/EmptyState'
 import { FILTERS } from './constants/filters'
+import { SORTS } from './constants/sort'
 import { ALL_CATEGORIES, CATEGORIES, PRIORITIES } from './constants/todo'
 import { getVisibleTodos } from './utils/todos'
 import { getLocalISODate } from './utils/date'
@@ -67,9 +68,15 @@ function App() {
   const [filter, setFilter] = useState(FILTERS.ALL)
   const [category, setCategory] = useState(ALL_CATEGORIES)
   const [query, setQuery] = useState('')
+  const [sort, setSort] = useState(SORTS.MANUAL)
 
   // Derived data: calculated on every render, never stored in state.
-  const visibleTodos = getVisibleTodos(todos, { filter, category, query })
+  const visibleTodos = getVisibleTodos(todos, {
+    filter,
+    category,
+    query,
+    sort,
+  })
   const emptyMessage = getEmptyMessage({
     todos,
     filter,
@@ -118,6 +125,8 @@ function App() {
         onQueryChange={setQuery}
         category={category}
         onCategoryChange={setCategory}
+        sort={sort}
+        onSortChange={setSort}
       />
 
       {visibleTodos.length === 0 ? (
