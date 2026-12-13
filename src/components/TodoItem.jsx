@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 // Human-readable date for the user; the ISO string stays in <time dateTime>.
 const formatDate = (isoString) =>
   new Date(isoString).toLocaleString('uk-UA', {
@@ -8,27 +10,87 @@ const formatDate = (isoString) =>
     minute: '2-digit',
   })
 
-function TodoItem({ todo, onToggle, onDelete }) {
+function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
   const { id, text, completed, createdAt } = todo
+
+  // Editing is local UI state: no other component needs to know about it.
+  const [isEditing, setIsEditing] = useState(false)
+  const [draft, setDraft] = useState(text)
+
+  const startEditing = () => {
+    setDraft(text) // always start from the current text
+    setIsEditing(true)
+  }
+
+  const saveEdit = () => {
+    const trimmed = draft.trim()
+    // Empty text cancels the edit instead of silently deleting the todo.
+    if (trimmed && trimmed !== text) {
+      onUpdate(id, { text: trimmed })
+    }
+    setIsEditing(false)
+  }
+
+  const handleEditKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      saveEdit()
+    }
+    if (e.key === 'Escape') {
+      setIsEditing(false)
+    }
+  }
 
   return (
     <li className={`todo-item ${completed ? 'completed' : ''}`}>
-      {/* Label wraps both, so clicking the text toggles the checkbox too */}
-      <label className="todo-label">
-        <input
-          type="checkbox"
-          className="todo-checkbox"
-          checked={completed}
-          onChange={() => onToggle(id)}
-        />
-        <span className="todo-text">{text}</span>
-      </label>
+      {/* Text is NOT inside a <label>: a double click on it would toggle the checkbox twice */}
+      <input
+        type="checkbox"
+        className="todo-checkbox"
+        aria-label={text}
+        checked={completed}
+        onChange={() => onToggle(id)}
+      />
+
+      <div className="todo-body">
+        {isEditing ? (
+          <input
+            type="text"
+            className="todo-edit-input"
+            aria-label="Редагування завдання"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={handleEditKeyDown}
+            onBlur={saveEdit}
+            autoFocus // plain HTML attribute: no useRef/useEffect needed
+          />
+        ) : (
+          <span
+            className="todo-text"
+            title="Двічі клацніть, щоб редагувати"
+            onDoubleClick={startEditing}
+          >
+            {text}
+          </span>
+        )}
+      </div>
+
       <time className="todo-date" dateTime={createdAt}>
         {formatDate(createdAt)}
       </time>
+
+      {!isEditing && (
+        <button
+          type="button"
+          className="icon-button edit-button"
+          aria-label={`Редагувати: ${text}`}
+          onClick={startEditing}
+        >
+          ✎
+        </button>
+      )}
       <button
         type="button"
-        className="delete-button"
+        className="icon-button delete-button"
         aria-label={`Видалити: ${text}`}
         onClick={() => onDelete(id)}
       >

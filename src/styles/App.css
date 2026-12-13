@@ -165,13 +165,9 @@ button {
   background: var(--gray-light);
 }
 
-.todo-label {
-  display: flex;
+.todo-body {
   flex: 1;
-  align-items: center;
-  gap: 0.75rem;
   min-width: 0;
-  cursor: pointer;
 }
 
 .todo-checkbox {
@@ -185,6 +181,15 @@ button {
 
 .todo-text {
   overflow-wrap: anywhere; /* long words won't break the layout */
+  cursor: text;
+}
+
+.todo-edit-input {
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--primary-color);
+  border-radius: var(--radius);
+  background: var(--white);
 }
 
 .todo-date {
@@ -194,17 +199,29 @@ button {
   white-space: nowrap;
 }
 
-.delete-button {
+/* Shared look for the small round ✎ / ✕ buttons */
+.icon-button {
   flex-shrink: 0;
   width: 2rem;
   height: 2rem;
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--danger-color);
   font-size: 1rem;
   line-height: 1;
   transition: background-color var(--transition);
+}
+
+.edit-button {
+  color: var(--text-muted);
+}
+
+.edit-button:hover {
+  background: var(--gray-medium);
+}
+
+.delete-button {
+  color: var(--danger-color);
 }
 
 .delete-button:hover {

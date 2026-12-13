@@ -65,6 +65,13 @@ function App() {
     )
   }
 
+  // Generic update: merges the given fields into one todo (used by editing).
+  const updateTodo = (id, changes) => {
+    setTodos((prev) =>
+      prev.map((todo) => (todo.id === id ? { ...todo, ...changes } : todo)),
+    )
+  }
+
   const deleteTodo = (id) => {
     setTodos((prev) => prev.filter((todo) => todo.id !== id))
   }
@@ -87,6 +94,7 @@ function App() {
         <TodoList
           todos={filteredTodos}
           onToggle={toggleTodo}
+          onUpdate={updateTodo}
           onDelete={deleteTodo}
         />
       )}
