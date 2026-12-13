@@ -5,6 +5,7 @@ import TodoStats from './components/TodoStats'
 import TodoList from './components/TodoList'
 import EmptyState from './components/EmptyState'
 import { FILTERS } from './constants/filters'
+import './styles/App.css'
 
 // The only place that knows the shape of a todo object.
 const createTodo = (text) => ({
@@ -73,7 +74,7 @@ function App() {
   }
 
   return (
-    <div className="app">
+    <main className="app">
       <h1>📝 My Todo List</h1>
 
       <TodoForm onAddTodo={addTodo} />
@@ -105,7 +106,7 @@ function App() {
           )}
         </>
       )}
-    </div>
+    </main>
   )
 }
 
