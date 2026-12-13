@@ -5,20 +5,23 @@ import TodoStats from './components/TodoStats'
 import TodoList from './components/TodoList'
 import EmptyState from './components/EmptyState'
 import { FILTERS } from './constants/filters'
+import { PRIORITIES } from './constants/todo'
 import './styles/App.css'
 
 // The only place that knows the shape of a todo object.
-const createTodo = (text) => ({
+// Takes an object: easier to read and to extend than positional arguments.
+const createTodo = ({ text, priority = PRIORITIES.MEDIUM }) => ({
   id: crypto.randomUUID(),
   text,
   completed: false,
+  priority,
   createdAt: new Date().toISOString(),
 })
 
 // Created once when the module loads, not on every render.
 const INITIAL_TODOS = [
-  createTodo('Пройти курс React'),
-  createTodo('Зробити домашнє завдання'),
+  createTodo({ text: 'Пройти курс React', priority: PRIORITIES.HIGH }),
+  createTodo({ text: 'Зробити домашнє завдання' }),
 ]
 
 // Pure function: same input → same output, easy to read and to test.
@@ -52,8 +55,8 @@ function App() {
     todos.length === 0 ? NO_TODOS_MESSAGE : EMPTY_FILTER_MESSAGES[filter]
   const hasCompleted = todos.some((todo) => todo.completed)
 
-  const addTodo = (text) => {
-    setTodos((prev) => [...prev, createTodo(text)])
+  const addTodo = (fields) => {
+    setTodos((prev) => [...prev, createTodo(fields)])
   }
 
   // New object only for the changed todo; the rest keep their references.

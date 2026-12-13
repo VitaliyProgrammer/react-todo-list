@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PRIORITY_LABELS } from '../constants/todo'
 
 // Human-readable date for the user; the ISO string stays in <time dateTime>.
 const formatDate = (isoString) =>
@@ -11,7 +12,7 @@ const formatDate = (isoString) =>
   })
 
 function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
-  const { id, text, completed, createdAt } = todo
+  const { id, text, completed, priority, createdAt } = todo
 
   // Editing is local UI state: no other component needs to know about it.
   const [isEditing, setIsEditing] = useState(false)
@@ -72,11 +73,16 @@ function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
             {text}
           </span>
         )}
-      </div>
 
-      <time className="todo-date" dateTime={createdAt}>
-        {formatDate(createdAt)}
-      </time>
+        <div className="todo-meta">
+          <span className={`badge priority-${priority}`}>
+            {PRIORITY_LABELS[priority]}
+          </span>
+          <time className="todo-date" dateTime={createdAt}>
+            {formatDate(createdAt)}
+          </time>
+        </div>
+      </div>
 
       {!isEditing && (
         <button
