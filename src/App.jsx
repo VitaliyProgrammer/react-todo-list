@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import TodoForm from './components/TodoForm'
+import TodoFilters from './components/TodoFilters'
 import TodoList from './components/TodoList'
 import EmptyState from './components/EmptyState'
+import { FILTERS } from './constants/filters'
 
 // The only place that knows the shape of a todo object.
 const createTodo = (text) => ({
@@ -17,9 +19,35 @@ const INITIAL_TODOS = [
   createTodo('Зробити домашнє завдання'),
 ]
 
+// Pure function: same input → same output, easy to read and to test.
+const filterTodos = (todos, filter) => {
+  if (filter === FILTERS.ACTIVE) {
+    return todos.filter((todo) => !todo.completed)
+  }
+  if (filter === FILTERS.COMPLETED) {
+    return todos.filter((todo) => todo.completed)
+  }
+  return todos
+}
+
+const NO_TODOS_MESSAGE = 'Завдань поки немає. Додайте перше!'
+
+// Shown when there are todos, but none of them match the current filter.
+// ALL is not here: with at least one todo, the "all" view is never empty.
+const EMPTY_FILTER_MESSAGES = {
+  [FILTERS.ACTIVE]: 'Активних завдань немає. Усе виконано 🎉',
+  [FILTERS.COMPLETED]: 'Виконаних завдань ще немає',
+}
+
 function App() {
   // Single source of truth: every child reads todos from here via props.
   const [todos, setTodos] = useState(INITIAL_TODOS)
+  const [filter, setFilter] = useState(FILTERS.ALL)
+
+  // Derived data: calculated on every render, never stored in state.
+  const filteredTodos = filterTodos(todos, filter)
+  const emptyMessage =
+    todos.length === 0 ? NO_TODOS_MESSAGE : EMPTY_FILTER_MESSAGES[filter]
 
   const addTodo = (text) => {
     setTodos((prev) => [...prev, createTodo(text)])
@@ -44,10 +72,16 @@ function App() {
 
       <TodoForm onAddTodo={addTodo} />
 
-      {todos.length === 0 ? (
-        <EmptyState>Завдань поки немає. Додайте перше!</EmptyState>
+      <TodoFilters activeFilter={filter} onFilterChange={setFilter} />
+
+      {filteredTodos.length === 0 ? (
+        <EmptyState>{emptyMessage}</EmptyState>
       ) : (
-        <TodoList todos={todos} onToggle={toggleTodo} onDelete={deleteTodo} />
+        <TodoList
+          todos={filteredTodos}
+          onToggle={toggleTodo}
+          onDelete={deleteTodo}
+        />
       )}
     </div>
   )
