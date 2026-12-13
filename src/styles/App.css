@@ -165,6 +165,14 @@ button {
   font-weight: 600;
 }
 
+/* ===== Toolbar (category, search, sort) ===== */
+.todo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
 /* ===== List ===== */
 .todo-list {
   margin: 0;
@@ -249,6 +257,12 @@ button {
 .priority-medium {
   color: #7a4f00;
   background: #fff3dc;
+}
+
+.category-badge {
+  color: var(--text-color);
+  background: var(--gray-light);
+  font-weight: 500;
 }
 
 .priority-low {

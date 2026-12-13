@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { PRIORITIES, PRIORITY_OPTIONS } from '../constants/todo'
+import {
+  CATEGORY_OPTIONS,
+  PRIORITIES,
+  PRIORITY_OPTIONS,
+} from '../constants/todo'
+
+// <select> works with strings, so "no category" is '' in the form and null in data
+const NO_CATEGORY = ''
 
 const EMPTY_TODO_ERROR = 'Введіть текст завдання'
 
@@ -7,6 +14,7 @@ function TodoForm({ onAddTodo }) {
   // UI state of the form only — the rest of the app doesn't need it.
   const [inputValue, setInputValue] = useState('')
   const [priority, setPriority] = useState(PRIORITIES.MEDIUM)
+  const [category, setCategory] = useState(NO_CATEGORY)
   const [error, setError] = useState('')
 
   const handleChange = (e) => {
@@ -26,8 +34,8 @@ function TodoForm({ onAddTodo }) {
       return
     }
 
-    onAddTodo({ text, priority })
-    // Only the text is reset: the chosen priority is kept for the next todo.
+    onAddTodo({ text, priority, category: category || null })
+    // Only the text is reset: priority/category are kept for the next todo.
     setInputValue('')
   }
 
@@ -60,6 +68,22 @@ function TodoForm({ onAddTodo }) {
             onChange={(e) => setPriority(e.target.value)}
           >
             {PRIORITY_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="form-field">
+          <span className="form-field-label">Категорія</span>
+          <select
+            className="form-select"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value={NO_CATEGORY}>Без категорії</option>
+            {CATEGORY_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>
                 {label}
               </option>

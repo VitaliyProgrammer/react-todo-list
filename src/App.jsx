@@ -1,39 +1,44 @@
 import { useState } from 'react'
 import TodoForm from './components/TodoForm'
 import TodoFilters from './components/TodoFilters'
+import TodoToolbar from './components/TodoToolbar'
 import TodoStats from './components/TodoStats'
 import TodoList from './components/TodoList'
 import EmptyState from './components/EmptyState'
 import { FILTERS } from './constants/filters'
-import { PRIORITIES } from './constants/todo'
+import { ALL_CATEGORIES, CATEGORIES, PRIORITIES } from './constants/todo'
+import { getVisibleTodos } from './utils/todos'
 import './styles/App.css'
 
 // The only place that knows the shape of a todo object.
 // Takes an object: easier to read and to extend than positional arguments.
-const createTodo = ({ text, priority = PRIORITIES.MEDIUM }) => ({
+const createTodo = ({
+  text,
+  priority = PRIORITIES.MEDIUM,
+  category = null,
+}) => ({
   id: crypto.randomUUID(),
   text,
   completed: false,
   priority,
+  category,
   createdAt: new Date().toISOString(),
 })
 
 // Created once when the module loads, not on every render.
 const INITIAL_TODOS = [
-  createTodo({ text: 'Пройти курс React', priority: PRIORITIES.HIGH }),
-  createTodo({ text: 'Зробити домашнє завдання' }),
+  createTodo({
+    text: 'Пройти курс React',
+    priority: PRIORITIES.HIGH,
+    category: CATEGORIES.STUDY,
+  }),
+  createTodo({ text: 'Зробити домашнє завдання', category: CATEGORIES.STUDY }),
+  createTodo({
+    text: 'Купити продукти',
+    priority: PRIORITIES.LOW,
+    category: CATEGORIES.HOME,
+  }),
 ]
-
-// Pure function: same input → same output, easy to read and to test.
-const filterTodos = (todos, filter) => {
-  if (filter === FILTERS.ACTIVE) {
-    return todos.filter((todo) => !todo.completed)
-  }
-  if (filter === FILTERS.COMPLETED) {
-    return todos.filter((todo) => todo.completed)
-  }
-  return todos
-}
 
 const NO_TODOS_MESSAGE = 'Завдань поки немає. Додайте перше!'
 
@@ -44,15 +49,27 @@ const EMPTY_FILTER_MESSAGES = {
   [FILTERS.COMPLETED]: 'Виконаних завдань ще немає',
 }
 
+const NOTHING_FOUND_MESSAGE = 'Нічого не знайдено за обраними умовами'
+
+const getEmptyMessage = ({ todos, filter, isNarrowed }) => {
+  if (todos.length === 0) return NO_TODOS_MESSAGE
+  if (isNarrowed) return NOTHING_FOUND_MESSAGE
+  return EMPTY_FILTER_MESSAGES[filter]
+}
+
 function App() {
   // Single source of truth: every child reads todos from here via props.
   const [todos, setTodos] = useState(INITIAL_TODOS)
   const [filter, setFilter] = useState(FILTERS.ALL)
+  const [category, setCategory] = useState(ALL_CATEGORIES)
 
   // Derived data: calculated on every render, never stored in state.
-  const filteredTodos = filterTodos(todos, filter)
-  const emptyMessage =
-    todos.length === 0 ? NO_TODOS_MESSAGE : EMPTY_FILTER_MESSAGES[filter]
+  const visibleTodos = getVisibleTodos(todos, { filter, category })
+  const emptyMessage = getEmptyMessage({
+    todos,
+    filter,
+    isNarrowed: category !== ALL_CATEGORIES,
+  })
   const hasCompleted = todos.some((todo) => todo.completed)
 
   const addTodo = (fields) => {
@@ -91,11 +108,13 @@ function App() {
 
       <TodoFilters activeFilter={filter} onFilterChange={setFilter} />
 
-      {filteredTodos.length === 0 ? (
+      <TodoToolbar category={category} onCategoryChange={setCategory} />
+
+      {visibleTodos.length === 0 ? (
         <EmptyState>{emptyMessage}</EmptyState>
       ) : (
         <TodoList
-          todos={filteredTodos}
+          todos={visibleTodos}
           onToggle={toggleTodo}
           onUpdate={updateTodo}
           onDelete={deleteTodo}
