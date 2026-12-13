@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { downloadTodos, parseTodosFile } from '../utils/todoFile'
 
 function TodoDataActions({ todos, onImport }) {
-  // { type: 'success' | 'error', text } or null
   const [status, setStatus] = useState(null)
 
   const handleExport = () => {
@@ -10,18 +9,15 @@ function TodoDataActions({ todos, onImport }) {
     setStatus(null)
   }
 
-  // async handler: file.text() returns a Promise — no FileReader, no effects
   const handleFileChange = async (e) => {
     const input = e.target
     const file = input.files[0]
-    // Reset so choosing the SAME file again still triggers onChange
     input.value = ''
     if (!file) return
 
     try {
       const { todos: imported, skipped } = parseTodosFile(await file.text())
 
-      // Replacing the whole list can't be undone: worth one confirmation
       const confirmed =
         todos.length === 0 ||
         window.confirm(
@@ -52,7 +48,6 @@ function TodoDataActions({ todos, onImport }) {
         ⬇ Експорт JSON
       </button>
 
-      {/* A styled <label> opens the hidden file picker */}
       <label className="secondary-button">
         ⬆ Імпорт JSON
         <input

@@ -9,7 +9,6 @@ function TodoList({
   onDelete,
   onReorder,
 }) {
-  // Drag state is only needed for highlighting, so it lives here, not in App.
   const [draggedId, setDraggedId] = useState(null)
   const [overId, setOverId] = useState(null)
 
@@ -18,16 +17,15 @@ function TodoList({
     setOverId(null)
   }
 
-  // Native HTML5 drag & drop events, no library.
   const getDragProps = (id) => ({
     draggable: true,
     onDragStart: (e) => {
       setDraggedId(id)
       e.dataTransfer.effectAllowed = 'move'
-      e.dataTransfer.setData('text/plain', id) // Firefox won't start a drag without data
+      e.dataTransfer.setData('text/plain', id)
     },
     onDragOver: (e) => {
-      e.preventDefault() // by default an element does NOT accept drops
+      e.preventDefault()
       setOverId(id)
     },
     onDrop: (e) => {
@@ -37,11 +35,9 @@ function TodoList({
       }
       resetDrag()
     },
-    onDragEnd: resetDrag, // fires even when dropped outside the list
+    onDragEnd: resetDrag,
   })
 
-  // Dragging down puts the todo AFTER the target, dragging up — BEFORE it.
-  // The highlight must show the same side, otherwise it lies to the user.
   const getDropPosition = (id) => {
     if (!draggedId || id !== overId || id === draggedId) return null
     const draggedIndex = todos.findIndex((todo) => todo.id === draggedId)
@@ -52,7 +48,6 @@ function TodoList({
   return (
     <ul className="todo-list">
       {todos.map((todo) => (
-        // key goes on the element returned from map(), not inside TodoItem
         <TodoItem
           key={todo.id}
           todo={todo}

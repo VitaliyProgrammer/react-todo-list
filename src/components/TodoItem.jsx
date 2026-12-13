@@ -28,20 +28,17 @@ function TodoItem({
     getLocalISODate(),
   )
 
-  // Editing is local UI state: no other component needs to know about it.
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(text)
-  // true while the "fade out" animation plays; the todo is deleted after it
   const [isRemoving, setIsRemoving] = useState(false)
 
   const startEditing = () => {
-    setDraft(text) // always start from the current text
+    setDraft(text)
     setIsEditing(true)
   }
 
   const saveEdit = () => {
     const trimmed = draft.trim()
-    // Empty text cancels the edit instead of silently deleting the todo.
     if (trimmed && trimmed !== text) {
       onUpdate(id, { text: trimmed })
     }
@@ -57,9 +54,7 @@ function TodoItem({
     }
   }
 
-  // The browser tells us when the CSS animation is over — no timers needed.
   const handleAnimationEnd = (e) => {
-    // The appear animation also fires animationend, so check which one ended.
     if (isRemoving && e.animationName === 'todo-out') {
       onDelete(id)
     }
@@ -81,7 +76,6 @@ function TodoItem({
       className={className}
       onAnimationEnd={handleAnimationEnd}
       {...dragProps}
-      // Dragging would make it impossible to select text in the edit input
       draggable={Boolean(dragProps) && !isEditing}
     >
       {dragProps && (
@@ -90,7 +84,6 @@ function TodoItem({
         </span>
       )}
 
-      {/* Text is NOT inside a <label>: a double click on it would toggle the checkbox twice */}
       <input
         type="checkbox"
         className="todo-checkbox"
@@ -109,7 +102,7 @@ function TodoItem({
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleEditKeyDown}
             onBlur={saveEdit}
-            autoFocus // plain HTML attribute: no useRef/useEffect needed
+            autoFocus
           />
         ) : (
           <span
@@ -154,8 +147,6 @@ function TodoItem({
           aria-label={`Редагувати: ${text}`}
           onClick={startEditing}
         >
-          {/* SVG instead of the ✎ character: some system fonts draw it as a
-              black emoji that ignores CSS color and disappears in dark theme */}
           <svg
             width="16"
             height="16"

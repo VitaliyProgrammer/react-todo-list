@@ -17,7 +17,6 @@ function TodoFilters({ activeFilter, onFilterChange }) {
             key={value}
             type="button"
             className={`filter-button ${isActive ? 'active' : ''}`}
-            // Tells screen readers which button is currently selected
             aria-pressed={isActive}
             onClick={() => onFilterChange(value)}
           >

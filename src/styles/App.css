@@ -1,10 +1,6 @@
-/* ===== Design tokens =====
-   Named by ROLE (surface, on-primary), not by colour (white), so a theme
-   can change the values without the names starting to lie.
-   Every text/background pair is checked for WCAG AA contrast (4.5:1). */
 :root,
 .theme-light {
-  color-scheme: light; /* native controls (date picker, select) follow the theme */
+  color-scheme: light;
 
   --primary-color: #2e7d32;
   --primary-hover: #1b5e20;
@@ -56,7 +52,6 @@
   --badge-low-bg: #15324a;
 }
 
-/* ===== Base ===== */
 *,
 *::before,
 *::after {
@@ -72,7 +67,6 @@ body {
   color: var(--text-color);
 }
 
-/* Theme wrapper: covers the viewport, so <body> needs no theme class (no useEffect) */
 .page {
   min-height: 100vh;
   padding: 2rem 1rem;
@@ -92,13 +86,11 @@ button {
   cursor: pointer;
 }
 
-/* Visible focus for keyboard users only */
 :focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
 
-/* ===== Layout ===== */
 .app {
   display: flex;
   flex-direction: column;
@@ -129,7 +121,6 @@ button {
   text-align: center;
 }
 
-/* ===== Form ===== */
 .todo-form {
   display: flex;
   flex-wrap: wrap;
@@ -138,7 +129,7 @@ button {
 
 .todo-input {
   flex: 1;
-  min-width: 0; /* lets the input shrink on narrow screens */
+  min-width: 0;
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--gray-medium);
   border-radius: var(--radius);
@@ -198,7 +189,6 @@ button {
   color: var(--danger-color);
 }
 
-/* ===== Filters ===== */
 .todo-filters {
   display: flex;
   gap: 0.5rem;
@@ -226,7 +216,6 @@ button {
   font-weight: 600;
 }
 
-/* ===== Toolbar (category, search, sort) ===== */
 .todo-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -243,7 +232,6 @@ button {
   background: var(--surface);
 }
 
-/* ===== List ===== */
 .todo-list {
   margin: 0;
   padding: 0;
@@ -259,15 +247,13 @@ button {
   transition: background-color var(--transition);
 }
 
-/* Appear: runs automatically when the <li> is added to the DOM */
 .todo-item {
   animation: todo-in 0.2s ease-out;
 }
 
-/* Disappear: TodoItem deletes the todo on animationend */
 .todo-item.removing {
   animation: todo-out 0.2s ease-in forwards;
-  pointer-events: none; /* no double clicks while it fades out */
+  pointer-events: none;
 }
 
 @keyframes todo-in {
@@ -284,8 +270,6 @@ button {
   }
 }
 
-/* Users who asked the OS for less motion. Duration is tiny but NOT zero:
-   with "animation: none" animationend never fires and the todo is never deleted. */
 @media (prefers-reduced-motion: reduce) {
   .todo-item,
   .todo-item.removing {
@@ -293,7 +277,6 @@ button {
   }
 }
 
-/* ===== Drag & drop ===== */
 .drag-handle {
   flex-shrink: 0;
   color: var(--text-muted);
@@ -309,7 +292,6 @@ button {
   opacity: 0.4;
 }
 
-/* Drop target: a line on the side where the todo will land */
 .todo-item.drop-above {
   box-shadow: inset 0 3px 0 var(--primary-color);
 }
@@ -337,12 +319,12 @@ button {
   height: 1.25rem;
   margin: 0;
   margin-top: 0.125rem;
-  accent-color: var(--primary-color); /* green check mark */
+  accent-color: var(--primary-color);
   cursor: pointer;
 }
 
 .todo-text {
-  overflow-wrap: anywhere; /* long words won't break the layout */
+  overflow-wrap: anywhere;
   cursor: text;
 }
 
@@ -354,7 +336,6 @@ button {
   background: var(--surface);
 }
 
-/* Second line under the text: badges + dates */
 .todo-meta {
   display: flex;
   flex-wrap: wrap;
@@ -385,7 +366,6 @@ button {
   font-weight: 600;
 }
 
-/* Overdue todo: red stripe on the left */
 .todo-item.overdue {
   box-shadow: inset 3px 0 0 var(--danger-color);
 }
@@ -398,7 +378,6 @@ button {
   white-space: nowrap;
 }
 
-/* Text/background pairs checked for 4.5:1 contrast */
 .priority-high {
   color: var(--badge-high-fg);
   background: var(--badge-high-bg);
@@ -428,7 +407,6 @@ button {
   background: var(--gray-light);
 }
 
-/* Shared look for the small round ✎ / ✕ buttons */
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -459,13 +437,11 @@ button {
   background: var(--danger-bg);
 }
 
-/* Completed: strikethrough + muted colour */
 .todo-item.completed .todo-text {
   color: var(--completed-color);
   text-decoration: line-through;
 }
 
-/* ===== Empty state ===== */
 .empty-state {
   margin: 0;
   padding: 2rem 1rem;
@@ -473,7 +449,6 @@ button {
   color: var(--text-muted);
 }
 
-/* ===== Stats ===== */
 .todo-stats {
   display: flex;
   flex-direction: column;
@@ -512,7 +487,6 @@ button {
   background: var(--danger-bg);
 }
 
-/* ===== Export / import ===== */
 .data-actions {
   display: flex;
   flex-wrap: wrap;
@@ -540,13 +514,11 @@ button {
   cursor: not-allowed;
 }
 
-/* The real file input is hidden, so the label shows the keyboard focus */
 .secondary-button:focus-within {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
 
-/* Hidden visually, but still reachable by keyboard and screen readers */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -570,14 +542,12 @@ button {
   color: var(--danger-color);
 }
 
-/* Native HTML5 drag & drop doesn't work with touch, so don't promise it */
 @media (pointer: coarse) {
   .drag-handle {
     display: none;
   }
 }
 
-/* ===== Mobile ===== */
 @media (max-width: 480px) {
   .todo-item {
     gap: 0.5rem;

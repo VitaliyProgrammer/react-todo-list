@@ -1,5 +1,3 @@
-// One AudioContext for the whole app, created lazily: browsers only allow
-// audio after a user gesture, and our first call comes from a click.
 let audioContext = null
 
 const playNote = (frequency, startAt, duration) => {
@@ -9,7 +7,6 @@ const playNote = (frequency, startAt, duration) => {
   oscillator.type = 'sine'
   oscillator.frequency.value = frequency
 
-  // Quick fade in/out: an abrupt start/stop of a wave makes an audible click
   gain.gain.setValueAtTime(0.0001, startAt)
   gain.gain.exponentialRampToValueAtTime(0.2, startAt + 0.01)
   gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration)
@@ -19,10 +16,9 @@ const playNote = (frequency, startAt, duration) => {
   oscillator.stop(startAt + duration)
 }
 
-// Short two-note "ding" generated with the Web Audio API — no audio files.
 export const playCompleteSound = () => {
   const AudioContextClass = window.AudioContext ?? window.webkitAudioContext
-  if (!AudioContextClass) return // very old browser: just stay silent
+  if (!AudioContextClass) return
 
   audioContext ??= new AudioContextClass()
   const now = audioContext.currentTime

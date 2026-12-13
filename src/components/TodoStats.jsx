@@ -1,5 +1,4 @@
 function TodoStats({ todos }) {
-  // Derived from props on every render — nothing to keep in sync.
   const total = todos.length
   const completed = todos.filter((todo) => todo.completed).length
   const active = total - completed

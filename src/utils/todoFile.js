@@ -4,25 +4,18 @@ import { getLocalISODate } from './date'
 
 const FILE_VERSION = 1
 
-// ===== Export =====
-
 export const downloadTodos = (todos) => {
-  // A version field lets a future app version read old files correctly.
   const json = JSON.stringify({ version: FILE_VERSION, todos }, null, 2)
   const blob = new Blob([json], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
 
-  // A temporary <a download> is the standard way to save a file from JS.
   const link = document.createElement('a')
   link.href = url
   link.download = `todos-${getLocalISODate()}.json`
   link.click()
 
-  URL.revokeObjectURL(url) // free the memory held by the blob
+  URL.revokeObjectURL(url)
 }
-
-// ===== Import =====
-// The file comes from the user: treat it as untrusted and validate every field.
 
 const isOneOf = (value, allowed) => Object.values(allowed).includes(value)
 const isDateOnly = (value) =>
@@ -30,14 +23,12 @@ const isDateOnly = (value) =>
 const isValidTimestamp = (value) =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
-// Builds a clean todo from an unknown object, or returns null if it's unusable.
 const normalizeTodo = (raw) => {
   if (typeof raw !== 'object' || raw === null) return null
 
   const text = typeof raw.text === 'string' ? raw.text.trim() : ''
   if (!text) return null
 
-  // id is always regenerated: duplicate or numeric ids from a file would break keys
   return createTodo({
     text,
     completed: raw.completed === true,
@@ -50,7 +41,6 @@ const normalizeTodo = (raw) => {
   })
 }
 
-// Throws an Error with a user-friendly message when the file can't be used.
 export const parseTodosFile = (jsonText) => {
   let data
   try {
@@ -59,7 +49,6 @@ export const parseTodosFile = (jsonText) => {
     throw new Error('Файл не є коректним JSON')
   }
 
-  // Accept both our format { version, todos } and a plain array
   const list = Array.isArray(data) ? data : data?.todos
   if (!Array.isArray(list)) {
     throw new Error('У файлі немає списку завдань')

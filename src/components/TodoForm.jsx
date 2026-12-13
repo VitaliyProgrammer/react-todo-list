@@ -6,13 +6,11 @@ import {
 } from '../constants/todo'
 import { getLocalISODate } from '../utils/date'
 
-// <select> works with strings, so "no category" is '' in the form and null in data
 const NO_CATEGORY = ''
 
 const EMPTY_TODO_ERROR = 'Введіть текст завдання'
 
 function TodoForm({ onAddTodo }) {
-  // UI state of the form only — the rest of the app doesn't need it.
   const [inputValue, setInputValue] = useState('')
   const [priority, setPriority] = useState(PRIORITIES.MEDIUM)
   const [category, setCategory] = useState(NO_CATEGORY)
@@ -21,12 +19,10 @@ function TodoForm({ onAddTodo }) {
 
   const handleChange = (e) => {
     setInputValue(e.target.value)
-    // Hide the error as soon as the user starts fixing the input.
     setError('')
   }
 
   const handleSubmit = (e) => {
-    // Prevent the browser's default form submission (full page reload).
     e.preventDefault()
 
     const text = inputValue.trim()
@@ -42,8 +38,6 @@ function TodoForm({ onAddTodo }) {
       category: category || null,
       deadline: deadline || null,
     })
-    // Text and deadline are unique per todo, so they are reset;
-    // priority and category are kept for the next todo.
     setInputValue('')
     setDeadline('')
   }
