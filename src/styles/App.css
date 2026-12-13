@@ -232,6 +232,31 @@ button {
   }
 }
 
+/* ===== Drag & drop ===== */
+.drag-handle {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  cursor: grab;
+  user-select: none;
+}
+
+.todo-item[draggable='true'] {
+  cursor: grab;
+}
+
+.todo-item.dragging {
+  opacity: 0.4;
+}
+
+/* Drop target: a line on the side where the todo will land */
+.todo-item.drop-above {
+  box-shadow: inset 0 3px 0 var(--primary-color);
+}
+
+.todo-item.drop-below {
+  box-shadow: inset 0 -3px 0 var(--primary-color);
+}
+
 .todo-item:last-child {
   border-bottom: none;
 }

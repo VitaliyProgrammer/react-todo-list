@@ -12,7 +12,15 @@ const DEADLINE_HINTS = {
   today: 'сьогодні',
 }
 
-function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
+function TodoItem({
+  todo,
+  dragProps,
+  isDragging,
+  dropPosition,
+  onToggle,
+  onUpdate,
+  onDelete,
+}) {
   const { id, text, completed, priority, category, deadline, createdAt } = todo
   const deadlineStatus = getDeadlineStatus(
     deadline,
@@ -62,12 +70,26 @@ function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
     completed && 'completed',
     deadlineStatus === 'overdue' && 'overdue',
     isRemoving && 'removing',
+    isDragging && 'dragging',
+    dropPosition && `drop-${dropPosition}`,
   ]
     .filter(Boolean)
     .join(' ')
 
   return (
-    <li className={className} onAnimationEnd={handleAnimationEnd}>
+    <li
+      className={className}
+      onAnimationEnd={handleAnimationEnd}
+      {...dragProps}
+      // Dragging would make it impossible to select text in the edit input
+      draggable={Boolean(dragProps) && !isEditing}
+    >
+      {dragProps && (
+        <span className="drag-handle" aria-hidden="true" title="Перетягніть">
+          ⠿
+        </span>
+      )}
+
       {/* Text is NOT inside a <label>: a double click on it would toggle the checkbox twice */}
       <input
         type="checkbox"

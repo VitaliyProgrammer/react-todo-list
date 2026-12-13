@@ -104,6 +104,20 @@ function App() {
     )
   }
 
+  // Moves the dragged todo to the position of the target todo.
+  const reorderTodo = (draggedId, targetId) => {
+    setTodos((prev) => {
+      const from = prev.findIndex((todo) => todo.id === draggedId)
+      const to = prev.findIndex((todo) => todo.id === targetId)
+      if (from === -1 || to === -1) return prev
+
+      const next = [...prev] // splice mutates, so work on a copy
+      const [moved] = next.splice(from, 1)
+      next.splice(to, 0, moved)
+      return next
+    })
+  }
+
   const deleteTodo = (id) => {
     setTodos((prev) => prev.filter((todo) => todo.id !== id))
   }
@@ -134,6 +148,9 @@ function App() {
       ) : (
         <TodoList
           todos={visibleTodos}
+          // Manual order only: in a sorted view the order is computed
+          canReorder={sort === SORTS.MANUAL}
+          onReorder={reorderTodo}
           onToggle={toggleTodo}
           onUpdate={updateTodo}
           onDelete={deleteTodo}
