@@ -198,6 +198,40 @@ button {
   transition: background-color var(--transition);
 }
 
+/* Appear: runs automatically when the <li> is added to the DOM */
+.todo-item {
+  animation: todo-in 0.2s ease-out;
+}
+
+/* Disappear: TodoItem deletes the todo on animationend */
+.todo-item.removing {
+  animation: todo-out 0.2s ease-in forwards;
+  pointer-events: none; /* no double clicks while it fades out */
+}
+
+@keyframes todo-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes todo-out {
+  to {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
+
+/* Users who asked the OS for less motion. Duration is tiny but NOT zero:
+   with "animation: none" animationend never fires and the todo is never deleted. */
+@media (prefers-reduced-motion: reduce) {
+  .todo-item,
+  .todo-item.removing {
+    animation-duration: 1ms;
+  }
+}
+
 .todo-item:last-child {
   border-bottom: none;
 }

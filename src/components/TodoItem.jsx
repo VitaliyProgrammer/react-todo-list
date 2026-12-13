@@ -23,6 +23,8 @@ function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
   // Editing is local UI state: no other component needs to know about it.
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(text)
+  // true while the "fade out" animation plays; the todo is deleted after it
+  const [isRemoving, setIsRemoving] = useState(false)
 
   const startEditing = () => {
     setDraft(text) // always start from the current text
@@ -47,12 +49,25 @@ function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
     }
   }
 
+  // The browser tells us when the CSS animation is over — no timers needed.
+  const handleAnimationEnd = (e) => {
+    // The appear animation also fires animationend, so check which one ended.
+    if (isRemoving && e.animationName === 'todo-out') {
+      onDelete(id)
+    }
+  }
+
+  const className = [
+    'todo-item',
+    completed && 'completed',
+    deadlineStatus === 'overdue' && 'overdue',
+    isRemoving && 'removing',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <li
-      className={`todo-item ${completed ? 'completed' : ''} ${
-        deadlineStatus === 'overdue' ? 'overdue' : ''
-      }`}
-    >
+    <li className={className} onAnimationEnd={handleAnimationEnd}>
       {/* Text is NOT inside a <label>: a double click on it would toggle the checkbox twice */}
       <input
         type="checkbox"
@@ -124,7 +139,7 @@ function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
         type="button"
         className="icon-button delete-button"
         aria-label={`Видалити: ${text}`}
-        onClick={() => onDelete(id)}
+        onClick={() => setIsRemoving(true)}
       >
         ✕
       </button>
